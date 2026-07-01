@@ -46,3 +46,11 @@ h2 {
   font-weight: 500;
   color: var(--text-h);
 }
+
+main {
+  padding: 16px;
+}
+
+img {
+  max-width: 100%;
+}

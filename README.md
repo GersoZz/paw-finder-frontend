@@ -1,75 +1,51 @@
-# React + TypeScript + Vite
+# Paw Finder — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+SPA en React + TypeScript + Vite que consume la API REST de **Paw Finder**
+(reporte y búsqueda de mascotas perdidas). Ver `docs/API.md` y `docs/MODELS.md`
+para la referencia de la API que consume.
 
-Currently, two official plugins are available:
+## Requisitos
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 20+
+- El backend de Paw Finder corriendo (por defecto en `http://localhost:3000`)
 
-## React Compiler
+## Setup
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+cp .env.example .env   # ajustar VITE_API_URL si el backend no corre en localhost:3000
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+La app queda disponible en `http://localhost:5173`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Scripts
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Script | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo con HMR |
+| `npm run build` | Type-check (`tsc -b`) + build de producción |
+| `npm run lint` | ESLint sobre todo el proyecto |
+| `npm run preview` | Sirve el build de producción localmente |
 
-```
+## Variables de entorno
+
+| Variable | Descripción |
+|---|---|
+| `VITE_API_URL` | Base URL del backend, ej. `http://localhost:3000` |
+
+## Rutas
+
+| Ruta | Acceso | Descripción |
+|---|---|---|
+| `/` | pública | Lista de reportes activos |
+| `/reports/:id` | pública | Detalle de un reporte (acciones de estado solo para el dueño autenticado) |
+| `/reports/new` | protegida | Crear reporte (foto + ubicación) |
+| `/sightings/new` | pública | Registrar avistamiento anónimo (acepta `?reportId=`) |
+| `/alerts` | protegida | Feed de alertas del usuario |
+| `/search` | pública | Buscador por intención (adopción / verificar perdida) |
+| `/login` | pública | Iniciar sesión |
+| `/register` | pública | Registrarse (hace login automático) |
+
+Las rutas protegidas redirigen a `/login` si no hay sesión, y vuelven a la
+ruta de origen tras autenticarse.
