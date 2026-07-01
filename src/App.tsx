@@ -1,5 +1,15 @@
+import Navbar from './components/Navbar'
+import AppRoutes from './routes/AppRoutes'
+
 function App() {
-  return <h1>Paw Finder</h1>
+  return (
+    <>
+      <Navbar />
+      <main>
+        <AppRoutes />
+      </main>
+    </>
+  )
 }
 
 export default App
