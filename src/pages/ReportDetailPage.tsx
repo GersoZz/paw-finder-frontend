@@ -1,21 +1,41 @@
 import { useEffect, useState } from 'react'
 import { AxiosError } from 'axios'
 import { Link, useParams } from 'react-router-dom'
-import { getReport } from '../api/reports'
+import { getReport, changeReportStatus, type ReportStatusAction } from '../api/reports'
 import type { PetReport } from '../types/models'
 import StatusBadge from '../components/StatusBadge'
 import MapView from '../components/MapView'
 import Feedback from '../components/Feedback'
+import { useAuth } from '../hooks/useAuth'
 import { getErrorMessage } from '../utils/errors'
 import styles from './ReportDetailPage.module.css'
 
+const ACTIONS_BY_STATUS: Record<
+  PetReport['status'],
+  { action: ReportStatusAction; label: string; confirm?: boolean }[]
+> = {
+  LOST: [
+    { action: 'spotted', label: 'Marcar como avistada' },
+    { action: 'close', label: 'Cerrar reporte', confirm: true },
+  ],
+  SPOTTED: [
+    { action: 'reunited', label: 'Marcar como reunida', confirm: true },
+    { action: 'close', label: 'Cerrar reporte', confirm: true },
+  ],
+  REUNITED: [],
+  CLOSED: [],
+}
+
 function ReportDetailPage() {
   const { id } = useParams<{ id: string }>()
+  const { userId } = useAuth()
   const [report, setReport] = useState<PetReport | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [notFound, setNotFound] = useState(false)
   const [retryCount, setRetryCount] = useState(0)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [actionPending, setActionPending] = useState(false)
 
   useEffect(() => {
     if (!id) return
@@ -48,6 +68,21 @@ function ReportDetailPage() {
     setRetryCount((n) => n + 1)
   }
 
+  async function handleAction(action: ReportStatusAction, confirmMessage?: string) {
+    if (!id) return
+    if (confirmMessage && !window.confirm(confirmMessage)) return
+    setActionPending(true)
+    setActionError(null)
+    try {
+      const updated = await changeReportStatus(id, action)
+      setReport(updated)
+    } catch (err) {
+      setActionError(getErrorMessage(err))
+    } finally {
+      setActionPending(false)
+    }
+  }
+
   if (notFound) {
     return (
       <p>
@@ -78,6 +113,23 @@ function ReportDetailPage() {
       <Link to={`/sightings/new?reportId=${report.id}`}>
         ¿La has visto? Reportar avistamiento
       </Link>
+      {userId === report.ownerId && ACTIONS_BY_STATUS[report.status].length > 0 && (
+        <div>
+          {ACTIONS_BY_STATUS[report.status].map(({ action, label, confirm }) => (
+            <button
+              key={action}
+              type="button"
+              disabled={actionPending}
+              onClick={() =>
+                handleAction(action, confirm ? `¿Confirmas: ${label}?` : undefined)
+              }
+            >
+              {label}
+            </button>
+          ))}
+          {actionError && <p className={styles.error}>{actionError}</p>}
+        </div>
+      )}
     </div>
   )
 }

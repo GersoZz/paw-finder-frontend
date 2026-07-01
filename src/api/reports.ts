@@ -32,3 +32,14 @@ export function createReport(data: CreateReportPayload): Promise<PetReport> {
   formData.append('lng', String(data.lng))
   return apiClient.post('/api/reports', formData).then((res) => res.data)
 }
+
+export type ReportStatusAction = 'spotted' | 'reunited' | 'close'
+
+export function changeReportStatus(
+  id: string,
+  action: ReportStatusAction,
+): Promise<PetReport> {
+  return apiClient
+    .patch(`/api/reports/${id}/status`, { action })
+    .then((res) => res.data)
+}

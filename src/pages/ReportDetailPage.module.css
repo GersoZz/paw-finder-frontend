@@ -17,3 +17,7 @@
 .meta {
   color: var(--text);
 }
+
+.error {
+  color: #c0392b;
+}
